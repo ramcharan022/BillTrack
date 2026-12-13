@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: billtrack-backend
+    runtime: node
+    rootDir: .
+    buildCommand: npm ci --workspace backend --include-workspace-root
+    startCommand: npm run start:backend
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: billtrack-mcp-server
+    runtime: node
+    rootDir: .
+    buildCommand: npm ci --workspace mcp-server --include-workspace-root
+    startCommand: npm run start:mcp
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        fromService:
+          type: web
+          name: billtrack-backend
+          envVarKey: MONGODB_URI
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: billtrack-backend
+          envVarKey: JWT_SECRET
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: billtrack-backend
+          envVarKey: FRONTEND_URL
+      - key: CORS_ORIGINS
+        fromService:
+          type: web
+          name: billtrack-backend
+          envVarKey: CORS_ORIGINS

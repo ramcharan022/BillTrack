@@ -1,0 +1,16 @@
+import { useEffect, useState } from 'react';
+import { Edit3, Plus, Search, Trash2, X } from 'lucide-react';
+import api from '../services/api';
+
+export default function Clients() {
+  const [rows,setRows]=useState([]); const [search,setSearch]=useState(''); const [open,setOpen]=useState(false); const [edit,setEdit]=useState(null); const [error,setError]=useState('');
+  const [form,setForm]=useState({name:'',email:'',company:'',address:'',phone:''});
+  async function load(){const r=await api.get('/clients',{params:{search}});setRows(r.data);}
+  useEffect(()=>{load().catch(e=>setError(e.response?.data?.message||'Could not load clients'));},[search]);
+  function begin(c){setEdit(c?c._id:null);setForm(c?{name:c.name,email:c.email,company:c.company||'',address:c.address||'',phone:c.phone||''}:{name:'',email:'',company:'',address:'',phone:''});setOpen(true);}
+  async function submit(e){e.preventDefault();try{edit?await api.put(`/clients/${edit}`,form):await api.post('/clients',form);setOpen(false);await load();}catch(e){setError(e.response?.data?.message||'Could not save client');}}
+  async function remove(c){if(confirm(`Delete ${c.name}?`)){try{await api.delete(`/clients/${c._id}`);await load();}catch(e){setError(e.response?.data?.message||'Could not delete client');}}}
+  return <div><div className="page-heading"><div><small>MANAGE</small><h1>Clients</h1><p>Keep customer details and invoice history organized.</p></div><button className="button primary" onClick={()=>begin()}><Plus size={18}/>Add client</button></div>{error&&<div className="alert error">{error}</div>}<div className="toolbar"><div className="search-box"><Search size={18}/><input placeholder="Search clients..." value={search} onChange={e=>setSearch(e.target.value)}/></div></div><div className="client-grid">{rows.map(c=><article className="client-card" key={c._id}><div className="client-top"><div className="avatar large">{c.name[0]}</div><div><h3>{c.name}</h3><p>{c.company||'Independent client'}</p></div><div className="row-actions"><button onClick={()=>begin(c)}><Edit3 size={17}/></button><button onClick={()=>remove(c)}><Trash2 size={17}/></button></div></div><dl><div><dt>Email</dt><dd>{c.email}</dd></div><div><dt>Address</dt><dd>{c.address||'Not provided'}</dd></div><div><dt>Phone</dt><dd>{c.phone||'Not provided'}</dd></div></dl></article>)}</div>{!rows.length&&<div className="panel empty">No clients yet.</div>}
+    {open&&<div className="modal-backdrop"><div className="modal small-modal"><div className="modal-head"><div><small>CLIENT DETAILS</small><h2>{edit?'Edit client':'Add client'}</h2></div><button onClick={()=>setOpen(false)}><X/></button></div><form onSubmit={submit}><div className="form-grid">{[['name','Name'],['email','Email'],['company','Company'],['address','Address'],['phone','Phone']].map(([key,label])=><label className={key==='address'?'wide':''} key={key}>{label}<input name={key} type={key==='email'?'email':'text'} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})} required={key==='name'||key==='email'}/></label>)}</div><div className="modal-actions"><button type="button" className="button secondary" onClick={()=>setOpen(false)}>Cancel</button><button className="button primary">{edit?'Save changes':'Add client'}</button></div></form></div></div>}
+  </div>;
+}

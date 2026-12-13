@@ -1,0 +1,24 @@
+{
+  "name": "billtrack",
+  "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "workspaces": [
+    "frontend",
+    "backend",
+    "mcp-server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,mcp,frontend -c blue,magenta,green \"npm run dev -w backend\" \"npm run dev -w mcp-server\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "build:backend": "npm run check -w backend",
+    "build:mcp": "npm run check -w mcp-server",
+    "start:backend": "npm run start -w backend",
+    "start:mcp": "npm run start -w mcp-server",
+    "seed": "npm run seed -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
